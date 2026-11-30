@@ -1,3 +1,15 @@
+"""
+Orquestador en tiempo real de Binance Quant Lab (Paper Trading y Binance Futures Testnet).
+
+Flujo de cada cierre de vela de 15 minutos:
+1. Descarga velas cerradas de BTCUSDT, ETHUSDT y Funding Rate (pausa si el feed degrada a Spot/Testnet).
+2. Calcula features y contexto causales mediante `QuantFeaturePipeline`.
+3. Estima P(TP antes de SL) calibrada y Valor Esperado (EV) en LONG y SHORT.
+4. Si EV supera el umbral mínimo y el circuit breaker está libre, calcula tamaño seguro y ejecuta:
+   - En modo `paper` (predeterminado): simula Spread, Slippage, Fees, Funding 8h y 3 barreras.
+   - En modo `testnet`: ejecuta en Binance Futures Testnet (con `DRY_RUN=true` por defecto).
+   - El modo `mainnet` está bloqueado intencionalmente (`PermissionError`) por protección de capital.
+"""
 import argparse
 import os
 import time
@@ -21,7 +33,7 @@ TESTNET_FAPI_URL = "https://testnet.binancefuture.com/fapi/v1"
 class BinanceFuturesTestnetBot:
     """
     Motor Híbrido de Inferencia en Tiempo Real, Simulación Paper Institucional y Ejecución
-    Segura en Binance USD-M Futures (Testnet y Mainnet).
+    Segura en Binance USD-M Futures Testnet (Mainnet bloqueado por diseño).
     """
     def __init__(
         self,

@@ -16,7 +16,7 @@ services:
     profiles:
       - training
 
-  # Servicio 2: Bot en vivo operando 24/7 en Binance Futures Testnet / Paper / Mainnet
+  # Servicio 2: Bot en vivo operando 24/7 en modo Paper Trading o Binance Futures Testnet (Mainnet bloqueado)
   quant-bot:
     build: .
     container_name: bql_live_bot
